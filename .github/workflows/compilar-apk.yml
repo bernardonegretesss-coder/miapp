@@ -23,13 +23,19 @@ jobs:
           channel: stable
 
       - name: Compilar
-        working-directory: app
         run: |
+          GRADLE=$(find app -path '*/android/app/build.gradle*' | head -n 1)
+          if [ -z "$GRADLE" ]; then
+            echo "No se encontro el proyecto. Contenido del ZIP:"
+            unzip -l proyecto.zip | head -n 40
+            exit 1
+          fi
+          cd "$(dirname "$GRADLE")/../.."
           flutter pub get
           flutter build apk --release
 
       - uses: actions/upload-artifact@v4
         with:
           name: mi-app-apk
-          path: app/build/app/outputs/flutter-apk/app-release.apk
+          path: app/**/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
